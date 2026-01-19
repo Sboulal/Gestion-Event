@@ -1,0 +1,85 @@
+<div class="terms-container">
+  <div class="terms-card">
+    <div class="header">
+      <i class='bx bx-file-blank'></i>
+      <h1>Terms & Conditions</h1>
+      <p>Please read and accept our terms to continue</p>
+    </div>
+
+    <div class="terms-content">
+      <div class="terms-scroll">
+        <section>
+          <h2>1. Acceptance of Terms</h2>
+          <p>By accessing and using this service, you accept and agree to be bound by the terms and provision of this agreement.</p>
+        </section>
+
+        <section>
+          <h2>2. Use License</h2>
+          <p>Permission is granted to temporarily download one copy of the materials for personal, non-commercial transitory viewing only.</p>
+        </section>
+
+        <section>
+          <h2>3. Disclaimer</h2>
+          <p>The materials on our service are provided on an 'as is' basis. We make no warranties, expressed or implied, and hereby disclaim and negate all other warranties including, without limitation, implied warranties or conditions of merchantability.</p>
+        </section>
+
+        <section>
+          <h2>4. Limitations</h2>
+          <p>In no event shall our company or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials.</p>
+        </section>
+
+        <section>
+          <h2>5. Privacy Policy</h2>
+          <p>Your privacy is important to us. We collect and use your personal information in accordance with our Privacy Policy, which is incorporated into these terms by reference.</p>
+        </section>
+
+        <section>
+          <h2>6. User Responsibilities</h2>
+          <p>You are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account.</p>
+        </section>
+
+        <section>
+          <h2>7. Modifications</h2>
+          <p>We reserve the right to modify these terms at any time. We will notify users of any material changes via email or through the service.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="acceptance-section">
+      <div class="error-message" *ngIf="errorMessage">
+        <i class='bx bx-error-circle'></i>
+        {{ errorMessage }}
+      </div>
+
+      <label class="checkbox-container">
+        <input 
+          type="checkbox" 
+          [checked]="isAccepted"
+          [disabled]="isLoading"
+          (change)="toggleAcceptance()">
+        <span class="checkmark"></span>
+        <span class="checkbox-label">I have read and accept the Terms & Conditions</span>
+      </label>
+    </div>
+
+    <div class="button-group">
+      <button class="btn-decline" (click)="onDecline()" [disabled]="isLoading">
+        <i class='bx bx-x'></i>
+        Decline
+      </button>
+      <button 
+        class="btn-accept" 
+        [disabled]="!isAccepted || isLoading"
+        (click)="onAccept()">
+        <span *ngIf="!isLoading">
+          <i class='bx bx-check'></i>
+          Accept & Continue
+        </span>
+        <span *ngIf="isLoading" class="loading-spinner">
+          <i class='bx bx-loader-alt bx-spin'></i>
+          Processing...
+        </span>
+      </button>
+    </div>
+  </div>
+</div>

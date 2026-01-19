@@ -1,0 +1,43 @@
+
+
+<!-- Login Form -->
+<form [class.rotate]="isRotating" (ngSubmit)="onSubmit()">
+  <h1>Welcome Back</h1>
+  <p>Enter your email to receive a verification code</p>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" style="background-color: rgba(255, 59, 48, 0.15); border-radius: 6px; padding: 12px; margin-bottom: 15px; color: #ff3b30; font-size: 14px; transform: translateZ(50px);">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" style="background-color: rgba(52, 199, 89, 0.15); border-radius: 6px; padding: 12px; margin-bottom: 15px; color: #34c759; font-size: 14px; transform: translateZ(50px);">
+    {{ successMessage }}
+  </div>
+
+  <div class="input-wrapper">
+    <input
+      type="text"
+      id="email"
+      name="email"
+      [(ngModel)]="email"
+      placeholder="your.email@example.com"
+      [disabled]="isLoading"
+      required
+      autocomplete="email"
+    />
+    <i class='bx bx-envelope'></i>
+  </div>
+
+  <div class="button-wrapper">
+    <button type="submit" [disabled]="isLoading || !email">
+      <span *ngIf="!isLoading">Continue</span>
+      <span *ngIf="isLoading">Sending code...</span>
+      <i class='bx bx-right-arrow-alt' *ngIf="!isLoading"></i>
+    </button>
+  </div>
+
+  <p style="margin-top: 20px; font-size: 14px; cursor: pointer;" (click)="navigateToRegister()">
+    Don't have an account? <strong style="text-decoration: underline;">Sign up</strong>
+  </p>
+</form>

@@ -1,0 +1,154 @@
+<div class="public-event-container">
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement de l'événement...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="error-container">
+    <div class="error-icon">⚠️</div>
+    <h2>Erreur</h2>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- Contenu principal -->
+  <div *ngIf="!isLoading && !errorMessage && evenement" class="content">
+    <!-- Header de l'événement -->
+    <div class="event-header">
+      <!-- <div class="event-badge">🎪 Mode Public</div> -->
+      <h1>{{ evenement.titre }}</h1>
+      <p class="event-description">{{ evenement.description }}</p>
+      <div class="event-info">
+        <div class="info-item">
+          <span class="icon">📅</span>
+          <span>{{ formatDate(evenement.dateDebut) }} - {{ formatDate(evenement.dateFin) }}</span>
+        </div>
+        <div class="info-item">
+          <span class="icon">📍</span>
+          <span>{{ evenement.ville }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liste des stands -->
+    <div class="stands-section">
+      <!-- <h2>Stands de l'événement ({{ evenement.stands.length }})</h2> -->
+      
+      <div *ngIf="evenement.stands.length === 0" class="no-stands">
+        <p>Aucun stand disponible pour cet événement</p>
+      </div>
+
+      <div class="stands-grid">
+        <div *ngFor="let stand of evenement.stands" 
+             class="stand-card"
+             (click)="voirStand(stand)">
+          <div class="stand-header">
+            <h3>{{ stand.nom }}</h3>
+            <span class="statut-badge" [ngClass]="getStatutClass(stand.statut)">
+              {{ getStatutLabel(stand.statut) }}
+            </span>
+          </div>
+          
+          <p class="stand-description">{{ stand.description }}</p>
+          
+          <div class="stand-info">
+            <span class="dimensions">📏 {{ stand.dimensions }}</span>
+          </div>
+
+          <!-- Progression -->
+          <div class="progression-container">
+            <div class="progression-header">
+              <span>Progression</span>
+              <span class="progression-percentage">{{ getProgressionStand(stand) }}%</span>
+            </div>
+            <div class="progression-bar">
+              <div class="progression-fill" 
+                   [style.width.%]="getProgressionStand(stand)"></div>
+            </div>
+          </div>
+
+          <button class="btn-voir-details">Voir les détails</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal détails stand -->
+  <div *ngIf="standSelectionne" class="modal-overlay" (click)="fermerModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>{{ standSelectionne.nom }}</h2>
+          <span class="statut-badge" [ngClass]="getStatutClass(standSelectionne.statut)">
+            {{ getStatutLabel(standSelectionne.statut) }}
+          </span>
+        </div>
+        <button class="btn-close" (click)="fermerModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="stand-description">{{ standSelectionne.description }}</p>
+        
+        <div class="stand-details">
+          <div class="detail-item">
+            <strong>Dimensions:</strong> {{ standSelectionne.dimensions }}
+          </div>
+        </div>
+
+        <!-- Progression globale -->
+        <div class="progression-container">
+          <div class="progression-header">
+            <span>Progression globale</span>
+            <span class="progression-percentage">{{ getProgressionStand(standSelectionne) }}%</span>
+          </div>
+          <div class="progression-bar">
+            <div class="progression-fill" 
+                 [style.width.%]="getProgressionStand(standSelectionne)"></div>
+          </div>
+        </div>
+
+        <!-- Sections et items -->
+        <div class="sections-container">
+          <h3>Tâches à réaliser</h3>
+          
+          <div *ngIf="!standSelectionne.sections || standSelectionne.sections.length === 0" 
+               class="no-sections">
+            <p>Aucune tâche définie pour ce stand</p>
+          </div>
+
+          <div *ngFor="let section of standSelectionne.sections" class="section-card">
+            <div class="section-header">
+              <h4>{{ section.titre }}</h4>
+            </div>
+            <p class="section-description">{{ section.description }}</p>
+
+            <div *ngIf="!section.items || section.items.length === 0" class="no-items">
+              Aucun item dans cette section
+            </div>
+
+            <div class="items-list">
+              <div *ngFor="let item of section.items" 
+                   class="item-row"
+                   [class.checked]="item.statut === StatutItem.CHECKED"
+                   (click)="toggleItemPublic(item, $event)">
+                <div class="checkbox-container">
+                  <input type="checkbox" 
+                         [checked]="item.statut === StatutItem.CHECKED"
+                         (click)="$event.stopPropagation()">
+                  <span class="checkmark"></span>
+                </div>
+                <div class="item-content">
+                  <div class="item-title">{{ item.titre }}</div>
+                  <div *ngIf="item.description" class="item-description">
+                    {{ item.description }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

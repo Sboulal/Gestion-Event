@@ -1,0 +1,54 @@
+<div class="verification-container">
+  <div class="verification-card">
+    <div class="icon-wrapper">
+      <i class='bx bx-shield-quarter'></i>
+    </div>
+
+    <h1>Verify Your Account</h1>
+    <p class="subtitle">We've sent a 6-digit code to your email</p>
+    <p class="email">{{ userEmail }}</p>
+
+    <div class="code-inputs" (paste)="onPaste($event)">
+      <input
+        #codeInput
+        *ngFor="let digit of code; let i = index; trackBy: trackByIndex"
+        type="text"
+        inputmode="numeric"
+        maxlength="1"
+        (input)="onInput($event, i)"
+        (keydown)="onKeyDown($event, i)"
+        [disabled]="isVerifying"
+        class="code-input"
+        [class.error]="errorMessage"
+        [attr.data-index]="i"
+      />
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <i class='bx bx-error-circle'></i>
+      {{ errorMessage }}
+    </div>
+
+    <div class="success-message" *ngIf="resendSuccess">
+      <i class='bx bx-check-circle'></i>
+      Code resent successfully!
+    </div>
+
+    <div class="loader" *ngIf="isVerifying">
+      <div class="spinner"></div>
+      <p>Verifying...</p>
+    </div>
+
+    <div class="resend-section">
+      <p>Didn't receive the code?</p>
+      <button 
+        class="btn-resend" 
+        (click)="resendCode()" 
+        [disabled]="isVerifying || isResending"
+      >
+        <i class='bx bx-refresh' [class.spinning]="isResending"></i>
+        {{ isResending ? 'Sending...' : 'Resend Code' }}
+      </button>
+    </div>
+  </div>
+</div>

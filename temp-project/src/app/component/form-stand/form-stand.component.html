@@ -1,0 +1,294 @@
+<div class="form-container">
+  <div class="form-wrapper">
+    <!-- En-tête -->
+    <div class="form-header">
+      <button class="btn-back" (click)="annuler()">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M16 10H4M4 10L9 5M4 10L9 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <h1>{{ isEditMode ? 'Modifier le stand' : 'Créer un nouveau stand' }}</h1>
+    </div>
+
+    <!-- Formulaire -->
+    <form [formGroup]="standForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Informations générales -->
+      <div class="form-section">
+        <h2>Informations générales</h2>
+        
+        <div class="form-grid">
+          <!-- Nom du stand -->
+          <div class="form-group full-width">
+            <label for="nom">
+              Nom du stand <span class="required">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="nom" 
+              formControlName="nom"
+              placeholder="Ex: Stand Innovation Tech"
+              [class.invalid]="isFieldInvalid('nom')">
+            <span class="error-message" *ngIf="isFieldInvalid('nom')">
+              {{ getErrorMessage('nom') }}
+            </span>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group full-width">
+            <label for="description">
+              Description <span class="required">*</span>
+            </label>
+            <textarea 
+              id="description" 
+              formControlName="description"
+              placeholder="Décrivez le stand et son objectif"
+              rows="4"
+              [class.invalid]="isFieldInvalid('description')"></textarea>
+            <span class="error-message" *ngIf="isFieldInvalid('description')">
+              {{ getErrorMessage('description') }}
+            </span>
+          </div>
+
+          <!-- Dimensions -->
+          <div class="form-group">
+            <label for="dimensions">
+              Dimensions <span class="required">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="dimensions" 
+              formControlName="dimensions"
+              placeholder="Ex: 6m x 4m"
+              [class.invalid]="isFieldInvalid('dimensions')">
+            <span class="error-message" *ngIf="isFieldInvalid('dimensions')">
+              {{ getErrorMessage('dimensions') }}
+            </span>
+          </div>
+
+          <!-- Statut -->
+          <div class="form-group">
+            <label for="statut">
+              Statut <span class="required">*</span>
+            </label>
+            <select 
+              id="statut" 
+              formControlName="statut"
+              [class.invalid]="isFieldInvalid('statut')">
+              <option *ngFor="let option of statutOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Image -->
+          <div class="form-group full-width">
+            <label>Image du stand</label>
+            <div class="image-upload">
+              <div class="image-preview" *ngIf="imagePreview">
+                <img [src]="imagePreview" alt="Aperçu">
+                <button type="button" class="btn-remove-image" (click)="supprimerImage()">
+                  <!-- <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg> -->
+                </button>
+              </div>
+              <div class="upload-zone" *ngIf="!imagePreview">
+                <input 
+                  type="file" 
+                  id="image" 
+                  accept="image/*"
+                  (change)="onImageSelected($event)"
+                  #fileInput>
+                <label for="image" class="upload-label">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M9 10C10.1046 10 11 9.10457 11 8C11 6.89543 10.1046 6 9 6C7.89543 6 7 6.89543 7 8C7 9.10457 7.89543 10 9 10Z" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M2.67 18.95L7.6 15.64C8.39 15.11 9.53 15.17 10.24 15.78L10.57 16.07C11.35 16.74 12.61 16.74 13.39 16.07L17.55 12.5C18.33 11.83 19.59 11.83 20.37 12.5L22 13.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <span>Cliquez pour sélectionner une image</span>
+                  <small>PNG, JPG jusqu'à 5MB</small>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sections -->
+      <div class="form-section">
+        <div class="section-header">
+          <h2>Sections et checklists</h2>
+          <button type="button" class="btn-add" (click)="ajouterSection()">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Ajouter une section
+          </button>
+        </div>
+
+        <div class="empty-sections" *ngIf="sections.length === 0">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+            <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7.5 12H16.5M12 7.5V16.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p>Aucune section ajoutée</p>
+          <small>Cliquez sur "Ajouter une section" pour commencer</small>
+        </div>
+
+        <!-- Liste des sections -->
+        <div class="sections-list" formArrayName="sections">
+          <div class="section-card" *ngFor="let section of sections.controls; let i = index" [formGroupName]="i">
+            
+            <div class="section-card-header">
+              <h3>Section {{ i + 1 }}</h3>
+              <!-- <button type="button" class="btn-delete" (click)="supprimerSection(i)">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M17.5 4.98C14.725 4.705 11.9333 4.5625 9.15 4.5625C7.5 4.5625 5.85 4.6458 4.2 4.8125L2.5 4.98M7.0833 4.1458L7.2666 3.1083C7.3999 2.3916 7.5 1.875 8.9083 1.875H11.0916C12.5 1.875 12.6083 2.425 12.7333 3.11663L12.9166 4.1458M15.7083 7.6166L15.1666 15.1083C15.075 16.3166 15 17.275 12.675 17.275H7.325C5 17.275 4.925 16.3166 4.8333 15.1083L4.2916 7.6166M8.6083 13.0208H11.3833M7.9166 9.8958H12.0833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button> -->
+            </div>
+
+            <div class="form-grid">
+              <!-- Titre section -->
+              <div class="form-group full-width">
+                <label [for]="'section-titre-' + i">
+                  Titre <span class="required">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  [id]="'section-titre-' + i"
+                  formControlName="titre"
+                  placeholder="Ex: Infrastructure"
+                  [class.invalid]="isSectionFieldInvalid(i, 'titre')">
+                <span class="error-message" *ngIf="isSectionFieldInvalid(i, 'titre')">
+                  Ce champ est obligatoire (min 3 caractères)
+                </span>
+              </div>
+
+              <!-- Description section -->
+              <div class="form-group full-width">
+                <label [for]="'section-desc-' + i">
+                  Description <span class="required">*</span>
+                </label>
+                <textarea 
+                  [id]="'section-desc-' + i"
+                  formControlName="description"
+                  placeholder="Décrivez cette section"
+                  rows="2"
+                  [class.invalid]="isSectionFieldInvalid(i, 'description')"></textarea>
+                <span class="error-message" *ngIf="isSectionFieldInvalid(i, 'description')">
+                  Ce champ est obligatoire
+                </span>
+              </div>
+            </div>
+
+            <!-- Items de la section -->
+            <div class="items-container">
+              <div class="items-header">
+                <h4>Items de la checklist</h4>
+                <button type="button" class="btn-add-small" (click)="ajouterItem(i)">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                    <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  Ajouter un item
+                </button>
+              </div>
+
+              <div class="items-list" formArrayName="items">
+                <div class="empty-items" *ngIf="getItems(i).length === 0">
+                  <small>Aucun item dans cette section</small>
+                </div>
+
+                <div class="item-card" *ngFor="let item of getItems(i).controls; let j = index" [formGroupName]="j">
+                  <div class="item-card-header">
+                    <span class="item-number">Item {{ j + 1 }}</span>
+                    <!-- <button type="button" class="btn-delete-small" (click)="supprimerItem(i, j)">
+                      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                        <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      </svg>
+                    </button> -->
+                  </div>
+
+                  <div class="item-form-grid">
+                    <!-- Titre item -->
+                    <div class="form-group">
+                      <label [for]="'item-titre-' + i + '-' + j">
+                        Titre <span class="required">*</span>
+                      </label>
+                      <input 
+                        type="text"
+                        [id]="'item-titre-' + i + '-' + j"
+                        formControlName="titre"
+                        placeholder="Ex: Montage structure"
+                        [class.invalid]="isItemFieldInvalid(i, j, 'titre')">
+                      <span class="error-message" *ngIf="isItemFieldInvalid(i, j, 'titre')">
+                        Ce champ est obligatoire (min 3 caractères)
+                      </span>
+                    </div>
+
+                    <!-- Priorité -->
+                    <div class="form-group">
+                      <label [for]="'item-priorite-' + i + '-' + j">
+                        Priorité <span class="required">*</span>
+                      </label>
+                      <select 
+                        [id]="'item-priorite-' + i + '-' + j"
+                        formControlName="priorite">
+                        <option *ngFor="let option of prioriteOptions" [value]="option.value">
+                          {{ option.label }}
+                        </option>
+                      </select>
+                    </div>
+                
+                    <!-- Description item -->
+                    <div class="form-group full-width">
+                      <label [for]="'item-desc-' + i + '-' + j">
+                        Description <span class="required">*</span>
+                      </label>
+                      <input 
+                        type="text"
+                        [id]="'item-desc-' + i + '-' + j"
+                        formControlName="description"
+                        placeholder="Décrivez l'item"
+                        [class.invalid]="isItemFieldInvalid(i, j, 'description')">
+                      <span class="error-message" *ngIf="isItemFieldInvalid(i, j, 'description')">
+                        Ce champ est obligatoire
+                      </span>
+                    </div>
+
+                    <!-- ✅ CHECKBOX STATUT -->
+                    <div class="form-group full-width checkbox-group">
+                      <label class="checkbox-label">
+                        <input 
+                          type="checkbox" 
+                          formControlName="statut"
+                          [id]="'item-statut-' + i + '-' + j">
+                        <span>✓ Marquer cet item comme déjà complété</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="annuler()">
+          Annuler
+        </button>
+        <button type="submit" class="btn-submit">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M16.6667 5L7.50004 14.1667L3.33337 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {{ isEditMode ? 'Enregistrer les modifications' : 'Créer le stand' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

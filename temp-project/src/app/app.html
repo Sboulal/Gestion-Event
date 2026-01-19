@@ -1,0 +1,5 @@
+<app-nav *ngIf="showNav"></app-nav>
+
+<main [style.padding-top]="showNav ? '70px' : '0'">
+  <router-outlet></router-outlet>
+</main>

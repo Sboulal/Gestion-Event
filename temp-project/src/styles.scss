@@ -1,0 +1,183 @@
+/* You can add global styles to this file, and also import other style files */
+@import 'boxicons/css/boxicons.min.css';
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+// Ajoutez ce code dans votre fichier src/styles.scss
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+// Background avec image d'événement
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+background: 
+  #f5f5f5 
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%237ece36' fill-opacity='0.1' d='M0,96L1440,224L1440,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") 
+  no-repeat bottom;
+
+  // Utilisez une de ces images d'événement gratuites:
+// background-image: url('https://images.unsplash.com/photo-1463320726281-696a485928c7?w=1920&q=80');
+  // url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1920&q=80') // Événement avec ballons
+  // url('https://images.unsplash.com/photo-1511578314322-379afb476865?w=1920&q=80') // Conférence
+  // url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1920&q=80') // Party/Celebration
+  // url('https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=1920&q=80') // Concert/Festival
+  
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+// Overlay sombre pour améliorer la lisibilité
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  
+}
+
+// Effet de lumière douce
+.event-glow {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(
+    circle,
+    rgba(139, 195, 74, 0.15),
+    transparent 70%
+  );
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  filter: blur(60px);
+  animation: gentlePulse 8s ease-in-out infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 0.5;
+  }
+}
+
+// Particules subtiles
+.event-particles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+  
+  &.particle-1 {
+    width: 8px;
+    height: 8px;
+    top: 20%;
+    left: 15%;
+    animation: float1 12s infinite;
+  }
+  
+  &.particle-2 {
+    width: 6px;
+    height: 6px;
+    top: 50%;
+    right: 20%;
+    animation: float2 15s infinite;
+  }
+  
+  &.particle-3 {
+    width: 10px;
+    height: 10px;
+    bottom: 25%;
+    left: 25%;
+    animation: float3 10s infinite;
+  }
+  
+  &.particle-4 {
+    width: 7px;
+    height: 7px;
+    top: 35%;
+    right: 35%;
+    animation: float4 13s infinite;
+  }
+}
+
+@keyframes float1 {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-40px) translateX(20px);
+    opacity: 1;
+  }
+}
+
+@keyframes float2 {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-30px) translateX(-25px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes float3 {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-50px) translateX(30px);
+    opacity: 1;
+  }
+}
+
+@keyframes float4 {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-35px) translateX(-20px);
+    opacity: 0.95;
+  }
+}

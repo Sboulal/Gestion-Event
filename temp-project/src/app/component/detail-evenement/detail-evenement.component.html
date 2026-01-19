@@ -1,0 +1,264 @@
+<div class="detail-container">
+
+  <!-- LOADING -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Chargement de l'événement...</p>
+  </div>
+  
+  
+  <!-- ERROR -->
+  <div class="error-container" *ngIf="errorMessage && !isLoading">
+    <p>{{ errorMessage }}</p>
+    <button class="btn-primary" (click)="retour()">Retour</button>
+  </div>
+
+  <!-- CONTENU -->
+  <div *ngIf="evenement && !isLoading" class="detail-content">
+
+    <button class="btn-retour" (click)="retour()">← Retour</button>
+
+    <!-- ================= EVENT ================= -->
+    <div class="detail-card">
+
+      <div class="event-header">
+        <h1>{{ evenement.titre }}</h1>
+
+        <div class="event-actions">
+          <button class="btn-partager" (click)="genererLienPartageEvenement()">
+  🔗 Partager l'événement
+</button>
+          <button class="btn-secondary" (click)="ouvrirModalModificationEvenement()">
+            Modifier
+          </button>
+          <button class="btn-danger" (click)="supprimerEvenement()">
+            Supprimer
+          </button>
+        </div>
+      </div>
+
+      <p>{{ evenement.description }}</p>
+      <p><strong>Ville :</strong> {{ evenement.ville }}</p>
+      <p><strong>Du :</strong> {{ formatDate(evenement.dateDebut) }}</p>
+      <p><strong>Au :</strong> {{ formatDate(evenement.dateFin) }}</p>
+
+      <!-- ================= STANDS ================= -->
+      <div class="stands-section">
+
+        <div class="stands-header">
+          <h2>Stands</h2>
+          <button class="btn-primary" (click)="creerNouveauStand()">+ Ajouter un stand</button>
+        </div>
+
+        <div *ngIf="evenement.stands.length === 0" class="empty-state-stands">
+          Aucun stand pour le moment
+        </div>
+
+        <!-- NOUVELLE LISTE DE STANDS (Format horizontal comme les événements) -->
+        <div class="stands-list" *ngIf="evenement.stands.length > 0">
+          <div class="stand-card" *ngFor="let stand of evenement.stands" (click)="editerStand(stand)">
+
+            <!-- Image avec badge statut -->
+            <div class="stand-image-container">
+              <div class="status-badge" [ngClass]="getStatutClass(stand.statut)">
+                <span class="status-text">{{ getStatutLabel(stand.statut) }}</span>
+              </div>
+              <img *ngIf="stand.image" 
+                   class="stand-image" 
+                   [src]="stand.image" 
+                   [alt]="stand.nom">
+              <div *ngIf="!stand.image" class="stand-image-placeholder">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none">
+                  <path d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Contenu principal -->
+            <div class="stand-card-body">
+              <h3>{{ stand.nom }}</h3>
+              <p class="stand-description">{{ stand.description || 'Aucune description' }}</p>
+              
+              <div class="stand-meta">
+                <div class="meta-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+                    <path d="M9 3V7M15 3V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <span>{{ stand.dimensions }}</span>
+                </div>
+                
+                <div class="meta-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 11L12 14L22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M21 12V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>{{ getProgressionStand(stand) }}% complété</span>
+                </div>
+                
+                <div class="meta-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M3 9H21M9 21V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>{{ stand.sections?.length || 0 }} section(s)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bouton d'action -->
+            <div class="stand-card-footer">
+              <button class="btn-details" (click)="editerStand(stand, $event)">
+                Voir détails / Éditer
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL MODIFICATION ÉVÉNEMENT ================= -->
+  <div class="modal-overlay" *ngIf="showModalModificationEvenement" (click)="fermerModalModificationEvenement()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>Modifier l'événement</h2>
+        <button class="btn-close" (click)="fermerModalModificationEvenement()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form class="form-stand">
+
+          <div class="form-group">
+            <label>Titre *</label>
+            <input [(ngModel)]="evenementModif.titre" name="titre" required>
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea [(ngModel)]="evenementModif.description" name="description"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Ville *</label>
+            <input [(ngModel)]="evenementModif.ville" name="ville" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date de début *</label>
+              <input type="date" [(ngModel)]="evenementModif.dateDebut" name="dateDebut" required>
+            </div>
+
+            <div class="form-group">
+              <label>Date de fin *</label>
+              <input type="date" [(ngModel)]="evenementModif.dateFin" name="dateFin" required>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="fermerModalModificationEvenement()">Annuler</button>
+        <button class="btn-primary" 
+                (click)="modifierEvenement()"
+                [disabled]="!evenementModif.titre || !evenementModif.ville">
+          Enregistrer
+        </button>
+      </div>
+
+    </div>
+  </div>
+<div *ngIf="showModalPartageEvenement" class="modal-overlay" (click)="fermerModalPartage()">
+  <div class="modal-content modal-partage" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>🔗 Partager l'événement</h2>
+      <button class="btn-close" (click)="fermerModalPartage()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="partage-info">
+        <!-- Info box -->
+        <div class="info-box">
+          <div class="info-icon">ℹ️</div>
+          <div class="info-text">
+            <p><strong>Lien de partage public</strong></p>
+            <p>Ce lien permet aux travailleurs de consulter tous les stands de l'événement et de cocher les tâches réalisées en temps réel.</p>
+          </div>
+        </div>
+
+        <!-- ✅ NOUVEAU: Toggle Activation/Désactivation -->
+        <div class="toggle-section">
+          <label class="toggle-container">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="partageActif" 
+              (change)="togglePartagePublic()"
+              class="toggle-input"
+            />
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">
+              {{ partageActif ? '✅ Partage activé' : '🔒 Partage désactivé' }}
+            </span>
+          </label>
+          <p class="toggle-description">
+            {{ partageActif 
+              ? 'Le lien est actif et accessible à tous' 
+              : 'Activez le partage pour permettre l\'accès public' }}
+          </p>
+        </div>
+
+        <!-- ✅ Warning si désactivé -->
+        <div *ngIf="!partageActif" class="warning-box">
+          <span class="warning-icon">⚠️</span>
+          <span>Le partage est actuellement désactivé. Activez-le pour que le lien fonctionne.</span>
+        </div>
+
+        <!-- Lien de partage -->
+        <div class="lien-container">
+          <label>Lien de partage :</label>
+          <div class="lien-input-group">
+            <input 
+              type="text" 
+              readonly 
+              [value]="lienPartageEvenement"
+              [class.disabled]="!partageActif"
+              class="lien-input">
+            <button 
+              class="btn-copier" 
+              (click)="copierLienPartage()"
+              [disabled]="!partageActif"
+              [title]="!partageActif ? 'Activez le partage d\'abord' : 'Copier le lien'">
+              📋 Copier
+            </button>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-partage">
+          <button 
+            class="btn-previsualiser" 
+            (click)="previsualiserLienPublic()"
+            [disabled]="!partageActif"
+            [title]="!partageActif ? 'Activez le partage d\'abord' : 'Prévisualiser le lien'">
+            👁️ Prévisualiser
+          </button>
+        </div>
+
+        <!-- Avertissement final -->
+        <div class="avertissement-final">
+          <span class="warning-icon">⚠️</span>
+          <span>Toute personne ayant ce lien pourra voir et modifier les statuts des tâches.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>

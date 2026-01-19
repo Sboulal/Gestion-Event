@@ -1,0 +1,133 @@
+<div class="form-container">
+  <div class="form-header">
+    <button class="btn-back" (click)="onCancel()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Retour
+    </button>
+    <!-- <h1>{{ isEditMode ? 'Modifier l\'événement' : 'Nouvel événement' }}</h1> -->
+  </div>
+
+  <!-- Success Message -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.75 12L10.58 14.83L16.25 9.17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="alert alert-error" *ngIf="errorMessage">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 8V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11.9945 16H12.0035" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="eventForm" (ngSubmit)="onSubmit()" class="event-form">
+    
+    <!-- Titre -->
+    <div class="form-group">
+      <label for="titre">Titre de l'événement *</label>
+      <input 
+        type="text" 
+        id="titre" 
+        formControlName="titre"
+        [class.error]="isFieldInvalid('titre')"
+        placeholder="Ex: Salon de l'automobile 2026"
+      />
+      <span class="error-message" *ngIf="isFieldInvalid('titre')">
+        {{ getFieldError('titre') }}
+      </span>
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label for="description">Description *</label>
+      <textarea 
+        id="description" 
+        formControlName="description"
+        [class.error]="isFieldInvalid('description')"
+        rows="4"
+        placeholder="Décrivez votre événement..."
+      ></textarea>
+      <span class="error-message" *ngIf="isFieldInvalid('description')">
+        {{ getFieldError('description') }}
+      </span>
+    </div>
+
+    <!-- Dates -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="dateDebut">Date de début *</label>
+        <input 
+          type="date" 
+          id="dateDebut" 
+          formControlName="dateDebut"
+          [class.error]="isFieldInvalid('dateDebut')"
+        />
+        <span class="error-message" *ngIf="isFieldInvalid('dateDebut')">
+          {{ getFieldError('dateDebut') }}
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="dateFin">Date de fin *</label>
+        <input 
+          type="date" 
+          id="dateFin" 
+          formControlName="dateFin"
+          [class.error]="isFieldInvalid('dateFin')"
+        />
+        <span class="error-message" *ngIf="isFieldInvalid('dateFin')">
+          {{ getFieldError('dateFin') }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Ville -->
+    <div class="form-group">
+      <label for="ville">Ville *</label>
+      <input 
+        type="text" 
+        id="ville" 
+        formControlName="ville"
+        [class.error]="isFieldInvalid('ville')"
+        placeholder="Ex: Paris"
+      />
+      <span class="error-message" *ngIf="isFieldInvalid('ville')">
+        {{ getFieldError('ville') }}
+      </span>
+    </div>
+
+    <!-- Code Identifier (optional)
+    <div class="form-group">
+      <label for="codeIdentifier">Code Identifiant (optionnel)</label>
+      <input 
+        type="number" 
+        id="codeIdentifier" 
+        formControlName="codeIdentifier"
+        placeholder="Ex: 12345"
+      />
+    </div> -->
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isLoading">
+        Annuler
+      </button>
+      <button type="submit" class="btn-submit" [disabled]="isLoading || eventForm.invalid" >
+        <span *ngIf="!isLoading">{{ isEditMode ? 'Modifier' : 'Créer' }}</span>
+        <span *ngIf="isLoading">
+          <div class="spinner-small"></div>
+          Enregistrement...
+        </span>
+      </button>
+    </div>
+  </form>
+</div>

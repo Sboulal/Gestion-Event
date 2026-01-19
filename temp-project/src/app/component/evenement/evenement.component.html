@@ -1,0 +1,98 @@
+<div class="evenement-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h1>Mes Événements</h1>
+    <button class="btn-create" (click)="creerEvenement()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Nouvel événement
+    </button>
+  </div>
+
+  <!-- Loading state -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Chargement des événements...</p>
+  </div>
+
+  <!-- Error state -->
+  <div class="error-container" *ngIf="errorMessage && !isLoading">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+      <path d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 8V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11.9945 16H12.0035" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h3>{{ errorMessage }}</h3>
+    <button class="btn-retry" (click)="chargerEvenements()">Réessayer</button>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!isLoading && !errorMessage && evenements.length === 0">
+    <svg width="80" height="80" viewBox="0 0 24 24" fill="none">
+      <path d="M8 2V5M16 2V5M3.5 9.09H20.5M21 8.5V17C21 20 19.5 22 16 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h3>Aucun événement</h3>
+    <p>Créez votre premier événement pour commencer</p>
+    <button class="btn-create" (click)="creerEvenement()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Créer un événement
+    </button>
+  </div>
+
+  <!-- Events grid -->
+  <div class="evenements-grid" *ngIf="!isLoading && evenements.length > 0">
+    <div class="event-card" *ngFor="let evenement of evenements" (click)="voirDetails(evenement)">
+      
+      <!-- Image with Date Badge -->
+      <div class="event-image-container">
+        <div class="date-badge">
+          <span class="day">{{ getDay(evenement.dateDebut) }}</span>
+          <span class="month">{{ getMonth(evenement.dateDebut) }}</span>
+        </div>
+        <!-- <img class="event-image" 
+             src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=500&fit=crop" 
+             alt="{{ evenement.titre }}"> -->
+      </div>
+
+      <div class="event-card-header">
+        <span class="event-status" [ngClass]="getStatusClass(evenement.dateDebut, evenement.dateFin)">
+          {{ getStatusLabel(evenement.dateDebut, evenement.dateFin) }}
+        </span>
+      </div>
+
+      <div class="event-card-body">
+        <h3>{{ evenement.titre }}</h3>
+       
+        
+        <div class="event-meta">
+          <div class="meta-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 13C13.6569 13 15 11.6569 15 10C15 8.34315 13.6569 7 12 7C10.3431 7 9 8.34315 9 10C9 11.6569 10.3431 13 12 13Z" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 22C16 18 20 14.4183 20 10C20 5.58172 16.4183 2 12 2C7.58172 2 4 5.58172 4 10C4 14.4183 8 18 12 22Z" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <span>Start {{ getTime(evenement.dateDebut) }} - {{ getTime(evenement.dateFin) }}</span>
+          </div>
+          <div class="meta-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 13.43C13.7231 13.43 15.12 12.0331 15.12 10.31C15.12 8.58687 13.7231 7.19 12 7.19C10.2769 7.19 8.88 8.58687 8.88 10.31C8.88 12.0331 10.2769 13.43 12 13.43Z" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M3.62 8.49C5.59 -0.169998 18.42 -0.159997 20.38 8.5C21.53 13.58 18.37 17.88 15.6 20.54C13.59 22.48 10.41 22.48 8.39 20.54C5.63 17.88 2.47 13.57 3.62 8.49Z" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <span>{{ evenement.ville }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-card-footer">
+        <button class="btn-details">
+          voir les détails
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

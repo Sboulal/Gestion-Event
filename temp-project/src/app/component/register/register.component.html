@@ -1,0 +1,43 @@
+<form class="form" [class.rotate]="isRotating" (ngSubmit)="onSubmit()">
+  <h1>Welcome Back</h1>
+  <p>Enter your credentials to continue.</p>
+  
+  <div class="input-wrapper">
+    <input 
+      type="text" 
+      placeholder="Enter your first name"
+      [(ngModel)]="first_name"
+      name="first_name"
+      required />
+
+    </div>
+  
+  <div class="input-wrapper">
+    <input 
+      type="text" 
+      placeholder="Enter your last name"
+      [(ngModel)]="last_name"
+      name="last_name"
+      required />
+   
+  </div>
+
+  <div class="input-wrapper">
+    <input 
+      type="text" 
+      placeholder="Enter your email"
+      [(ngModel)]="email"
+      name="email"
+      required />
+   </div>
+
+  <div class="button-wrapper">
+    <button type="submit" (click)="onSubmit()">
+      Sign In
+      <i class="bx bx-right-arrow-alt"></i>
+    </button>
+  </div>
+    <p style="margin-top: 20px; font-size: 14px; cursor: pointer;" (click)="navigateToLogin()">
+    Don't have an account? <strong style="text-decoration: underline;">Sign in</strong>
+  </p>
+</form>

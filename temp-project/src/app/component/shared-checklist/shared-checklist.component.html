@@ -1,0 +1,166 @@
+<div class="shared-container">
+  <!-- Bouton retour -->
+  <button class="back-button" (click)="retourEvenements()" *ngIf="!isLoading">
+    <span class="back-icon">←</span>
+    Retour aux événements
+  </button>
+
+  <!-- En-tête de l'événement -->
+  <div class="event-header" *ngIf="event && !isLoading">
+    <div class="event-title-section">
+      <span class="event-icon">🎪</span>
+      <h1>{{ event.title }}</h1>
+    </div>
+    
+    <div class="event-info-grid">
+      <div class="info-card">
+        <span class="info-icon">📍</span>
+        <div class="info-content">
+          <span class="info-label">Lieu</span>
+          <span class="info-value">{{ event.ville }}</span>
+        </div>
+      </div>
+      
+      <div class="info-card">
+        <span class="info-icon">📅</span>
+        <div class="info-content">
+          <span class="info-label">Dates</span>
+          <span class="info-value">
+            {{ event.date_start | date:'dd/MM/yyyy' }} - {{ event.date_end | date:'dd/MM/yyyy' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <p class="event-description" *ngIf="event.description">{{ event.description }}</p>
+    
+    <div class="progression-section">
+      <div class="progression-header">
+        <span class="progression-label">Progression globale</span>
+        <span class="progression-percentage">{{ getProgression() }}%</span>
+      </div>
+      <div class="progression-bar-global">
+        <div class="progression-fill" [style.width.%]="getProgression()"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des stands -->
+  <div class="stands-content" *ngIf="stands.length > 0 && !isLoading">
+    <div class="stand-card" *ngFor="let stand of stands">
+      <!-- En-tête du stand -->
+      <div class="stand-header">
+        <div class="stand-title-section">
+          <img *ngIf="stand.image" [src]="stand.image" alt="Stand" class="stand-image">
+          <div class="stand-title-content">
+            <h2>{{ stand.nom }}</h2>
+            <p class="stand-description" *ngIf="stand.description">{{ stand.description }}</p>
+            <p class="dimensions" *ngIf="stand.dimensions">
+              <span class="dimension-icon">📐</span>
+              {{ stand.dimensions }}
+            </p>
+          </div>
+        </div>
+        
+        <div class="stand-progression">
+          <div class="progression-circle" [attr.data-progress]="getStandProgression(stand)">
+            <svg width="80" height="80">
+              <circle cx="40" cy="40" r="35" class="circle-bg"></circle>
+              <circle 
+                cx="40" 
+                cy="40" 
+                r="35" 
+                class="circle-progress"
+                [style.stroke-dashoffset]="220 - (220 * getStandProgression(stand) / 100)">
+              </circle>
+            </svg>
+            <div class="circle-text">{{ getStandProgression(stand) }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sections du stand -->
+      <div class="sections-container">
+        <div class="section-card" *ngFor="let section of stand.sections">
+          <div class="section-header">
+            <h3>
+              <span class="section-icon">📋</span>
+              {{ section.titre }}
+            </h3>
+            <p class="section-description" *ngIf="section.description">{{ section.description }}</p>
+          </div>
+
+          <div class="items-list">
+            <div 
+              class="item-row" 
+              *ngFor="let item of section.items"
+              [class.checked]="item.statut === StatutItem.CHECKED"
+              [class.updating]="isItemUpdating(item.id)"
+              (click)="toggleItem(item)">
+              
+              <div class="checkbox-wrapper">
+                <input 
+                  type="checkbox" 
+                  [checked]="item.statut === StatutItem.CHECKED"
+                  [disabled]="isItemUpdating(item.id)"
+                  [id]="'item-' + item.id"
+                  class="custom-checkbox"
+                  (click)="$event.stopPropagation()">
+                <label [for]="'item-' + item.id" class="checkbox-label">
+                  <span class="checkmark">✓</span>
+                </label>
+              </div>
+
+              <div class="item-content">
+                <h4>{{ item.titre }}</h4>
+                <p *ngIf="item.description" class="item-description">{{ item.description }}</p>
+              </div>
+
+              <div class="item-status-badge" *ngIf="!isItemUpdating(item.id)">
+                <span [class.done]="item.statut === StatutItem.CHECKED">
+                  {{ item.statut === StatutItem.CHECKED ? '✓' : '○' }}
+                </span>
+              </div>
+
+              <div class="item-loader" *ngIf="isItemUpdating(item.id)">
+                <div class="mini-spinner"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- État vide -->
+  <div class="empty-state" *ngIf="stands.length === 0 && !isLoading && !errorMessage">
+    <div class="empty-icon">📦</div>
+    <h3>Aucun stand disponible</h3>
+    <p>Cet événement ne contient pas encore de stands.</p>
+    <button class="back-to-events-btn" (click)="retourEvenements()">
+      Retour aux événements
+    </button>
+  </div>
+
+  <!-- État de chargement -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Chargement des stands...</p>
+  </div>
+
+  <!-- État d'erreur -->
+  <div class="error-state" *ngIf="errorMessage && !isLoading">
+    <div class="error-icon">⚠️</div>
+    <h3>Erreur</h3>
+    <p>{{ errorMessage }}</p>
+    <div class="error-actions">
+      <button (click)="chargerChecklist()" class="retry-btn">Réessayer</button>
+      <button (click)="retourEvenements()" class="back-to-events-btn">Retour aux événements</button>
+    </div>
+  </div>
+
+  <!-- Pied de page -->
+  <footer class="shared-footer">
+    <p>Propulsé par <strong>SpherebleueEvents</strong></p>
+  </footer>
+</div>
